@@ -8,6 +8,9 @@ if [ -z "${TS_AUTHKEY:-}" ]; then
   exit 1
 fi
 
+echo "TS_AUTHKEY set? $( [ -n "${TS_AUTHKEY:-}" ] && echo yes || echo no )"
+echo "TS_HOSTNAME=${TS_HOSTNAME:-<empty>}"
+
 /usr/sbin/tailscaled \
   --state="${TS_STATE_DIR:-/var/lib/tailscale}/tailscaled.state" \
   --socket="${TS_SOCKET:-/tmp/tailscaled.sock}" \
@@ -22,11 +25,18 @@ for i in $(seq 1 30); do
   sleep 1
 done
 
-tailscale --socket="${TS_SOCKET:-/tmp/tailscaled.sock}" up \
-  --auth-key="${TS_AUTHKEY}" \
-  ${TS_HOSTNAME:+--hostname="${TS_HOSTNAME}"} \
-  --accept-dns=true \
-  --reset
+if [ -n "${TS_HOSTNAME:-}" ]; then
+  tailscale --socket="${TS_SOCKET:-/tmp/tailscaled.sock}" up \
+    --auth-key="${TS_AUTHKEY}" \
+    --hostname="${TS_HOSTNAME}" \
+    --accept-dns=true \
+    --reset
+else
+  tailscale --socket="${TS_SOCKET:-/tmp/tailscaled.sock}" up \
+    --auth-key="${TS_AUTHKEY}" \
+    --accept-dns=true \
+    --reset
+fi
 
 adb start-server
 exec node /app/server.js
