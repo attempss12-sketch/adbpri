@@ -105,18 +105,17 @@
 
       <section class="card full">
         <h2>MCP setup for ChatGPT</h2>
-        <p class="muted small">Use this Render URL as the remote MCP server URL in ChatGPT custom connector setup. The UI helps you copy the base URL and suggested tool paths.</p>
+        <p class="muted small">Use this MCP server URL in ChatGPT's custom MCP connector. ChatGPT will automatically discover all available tools to control your phone.</p>
         <label>Connector name</label>
         <input id="connectorName" value="Android Phone Control" />
         <label>Description</label>
         <input id="connectorDesc" value="Control my Android phone over Tailscale ADB" />
-        <label>MCP server URL</label>
+        <label>MCP server URL (use this in ChatGPT)</label>
         <input id="mcpUrl" />
-        <label>Suggested tool mapping</label>
+        <label>Available tools (auto-discovered by ChatGPT via MCP)</label>
         <textarea id="mcpTools" readonly></textarea>
         <div class="actions" style="margin-top:12px">
           <button onclick="copyMcpConfig()">Copy MCP notes</button>
-          <button class="secondary" onclick="loadMcpConfig()">Load MCP config JSON</button>
         </div>
       </section>
 
@@ -129,15 +128,14 @@
 
   <script>
     const base = window.location.origin;
+    const mcpUrl = base + "/mcp";
     document.getElementById("baseUrl").textContent = base;
-    document.getElementById("mcpUrl").value = base;
+    document.getElementById("mcpUrl").value = mcpUrl;
     document.getElementById("mcpTools").value = JSON.stringify([
-      { name: "adb_connect", path: "/adb/connect", method: "POST", body: { host: "100.x.y.z", port: 5555 } },
-      { name: "adb_devices", path: "/adb/devices", method: "GET" },
-      { name: "adb_tap", path: "/adb/tap", method: "POST", body: { serial: "100.x.y.z:5555", x: 540, y: 1800 } },
-      { name: "adb_text", path: "/adb/text", method: "POST", body: { serial: "100.x.y.z:5555", text: "hello" } },
-      { name: "adb_keyevent", path: "/adb/keyevent", method: "POST", body: { serial: "100.x.y.z:5555", keycode: 3 } },
-      { name: "adb_open_app", path: "/adb/open-app", method: "POST", body: { serial: "100.x.y.z:5555", packageName: "com.android.chrome" } }
+      "adb_connect", "adb_disconnect", "adb_devices",
+      "adb_tap", "adb_swipe", "adb_text", "adb_keyevent",
+      "adb_open_app", "adb_shell", "adb_screenshot",
+      "adb_airplane", "adb_wifi", "adb_list_apps"
     ], null, 2);
 
     function v(id) { return document.getElementById(id).value; }
@@ -230,17 +228,22 @@
       await api(`/debug/tcp?host=${encodeURIComponent(v("host"))}&port=${encodeURIComponent(v("connectPort"))}`);
     }
 
-    async function loadMcpConfig() { await api("/mcp/config"); }
-
     async function copyMcpConfig() {
       const text = `Name: ${v("connectorName")}
 Description: ${v("connectorDesc")}
-MCP URL: ${v("mcpUrl")}
+MCP server URL: ${v("mcpUrl")}
 
-Suggested tools:
-${v("mcpTools")}`;
+Available tools (auto-discovered):
+${v("mcpTools")}
+
+Usage:
+1. In ChatGPT, go to GPT config -> Actions -> Add MCP server
+2. Set URL to: ${v("mcpUrl")}
+3. ChatGPT will auto-discover all tools
+4. First run "adb_connect" with your phone's Tailscale IP and port 5555
+5. Then use any tool to control your phone`;
       await navigator.clipboard.writeText(text);
-      write("Copied MCP notes to clipboard.");
+      write("Copied MCP setup notes to clipboard.");
     }
 
     refreshStatus();
