@@ -6,31 +6,16 @@
   <title>ADB Remote Control</title>
   <style>
     :root{--bg:#0b1020;--panel:#121933;--panel2:#1a2447;--text:#eef3ff;--muted:#9fb0d9;--accent:#6ea8fe;--ok:#30d158;--warn:#ff9f0a;--danger:#ff5f57;--border:#2b3a6b}
-    *{box-sizing:border-box}
-    body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:linear-gradient(180deg,#0b1020,#0f1730);color:var(--text)}
-    .wrap{max-width:1200px;margin:0 auto;padding:24px}
-    .hero{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}
-    h1,h2,h3{margin:0 0 10px}
-    .sub{color:var(--muted);max-width:72ch}
-    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-top:20px}
+    *{box-sizing:border-box} body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:linear-gradient(180deg,#0b1020,#0f1730);color:var(--text)}
+    .wrap{max-width:1200px;margin:0 auto;padding:24px}.hero{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap}
+    h1,h2,h3{margin:0 0 10px}.sub{color:var(--muted);max-width:72ch}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-top:20px}
     .card{background:rgba(18,25,51,.95);border:1px solid var(--border);border-radius:18px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.22)}
-    label{display:block;margin:10px 0 6px;color:#c8d5f6;font-size:14px}
-    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    label{display:block;margin:10px 0 6px;color:#c8d5f6;font-size:14px}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
     input,textarea,button{width:100%;border-radius:12px;border:1px solid var(--border);background:var(--panel2);color:var(--text);padding:12px 14px;font-size:14px}
-    textarea{min-height:92px;resize:vertical}
-    button{background:linear-gradient(180deg,#3b82f6,#2563eb);border:none;font-weight:700;cursor:pointer}
-    button.secondary{background:#24335f}
-    button.warn{background:#8a5a00}
-    button.danger{background:#7a1f26}
-    .actions{display:flex;gap:10px;flex-wrap:wrap}
-    .actions button{width:auto}
-    .status{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
-    .pill{padding:8px 12px;border-radius:999px;background:#192449;border:1px solid var(--border);color:#dbe7ff;font-size:13px}
-    pre{white-space:pre-wrap;word-break:break-word;background:#091125;border:1px solid #1c2950;border-radius:14px;padding:14px;min-height:120px;max-height:320px;overflow:auto}
-    .muted{color:var(--muted)}
-    .small{font-size:13px}
-    .full{grid-column:1/-1}
-    .endpoint{font-family:ui-monospace,monospace;background:#0b132b;padding:8px 10px;border-radius:10px;border:1px solid var(--border)}
+    textarea{min-height:92px;resize:vertical} button{background:linear-gradient(180deg,#3b82f6,#2563eb);border:none;font-weight:700;cursor:pointer} button.secondary{background:#24335f} button.warn{background:#8a5a00} button.danger{background:#7a1f26}
+    .actions{display:flex;gap:10px;flex-wrap:wrap}.actions button{width:auto}.status{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}.pill{padding:8px 12px;border-radius:999px;background:#192449;border:1px solid var(--border);color:#dbe7ff;font-size:13px}
+    pre{white-space:pre-wrap;word-break:break-word;background:#091125;border:1px solid #1c2950;border-radius:14px;padding:14px;min-height:120px;max-height:360px;overflow:auto}
+    .muted{color:var(--muted)} .small{font-size:13px}.full{grid-column:1/-1}.endpoint{font-family:ui-monospace,monospace;background:#0b132b;padding:8px 10px;border-radius:10px;border:1px solid var(--border)}
   </style>
 </head>
 <body>
@@ -38,7 +23,7 @@
     <div class="hero">
       <div>
         <h1>ADB Remote Control</h1>
-        <p class="sub">Connect your Android device over Tailscale, pair or attach ADB wirelessly, run control actions, and keep MCP connector details ready for ChatGPT.</p>
+        <p class="sub">Connect your Android device over Tailscale, use direct IP:5555 when it is already active, run control actions, and copy MCP connector details for ChatGPT.</p>
         <div class="status">
           <div class="endpoint" id="baseUrl"></div>
           <div class="pill" id="healthPill">Health: unknown</div>
@@ -51,38 +36,32 @@
     <div class="grid">
       <section class="card">
         <h2>Connect device</h2>
-        <p class="muted small">Wireless debugging usually pairs first, then connects using a possibly different port.</p>
+        <p class="muted small">If the phone already listens on 5555, enter the Tailscale IP and click Connect ADB. Pairing is optional.</p>
         <label>Phone Tailscale IP</label>
         <input id="host" value="100.120.87.70" />
-
         <div class="row">
-          <div>
-            <label>Pair port</label>
-            <input id="pairPort" type="number" placeholder="37145" />
-          </div>
-          <div>
-            <label>Pair code</label>
-            <input id="pairCode" placeholder="123456" />
-          </div>
-        </div>
-
-        <div class="actions" style="margin-top:12px">
-          <button onclick="pairDevice()">Pair device</button>
-        </div>
-
-        <div class="row" style="margin-top:12px">
           <div>
             <label>Connect port</label>
             <input id="connectPort" type="number" value="5555" />
           </div>
           <div>
-            <label>Probe port</label>
-            <input id="probePort" type="number" value="5555" />
+            <label>Device serial</label>
+            <input id="serial" readonly />
           </div>
         </div>
-
+        <div class="row">
+          <div>
+            <label>Pair port (optional)</label>
+            <input id="pairPort" type="number" placeholder="37145" />
+          </div>
+          <div>
+            <label>Pair code (optional)</label>
+            <input id="pairCode" placeholder="123456" />
+          </div>
+        </div>
         <div class="actions" style="margin-top:12px">
           <button onclick="connectDevice()">Connect ADB</button>
+          <button class="secondary" onclick="pairDevice()">Pair device</button>
           <button class="secondary" onclick="listDevices()">List devices</button>
           <button class="secondary" onclick="probePort()">Probe TCP</button>
           <button class="warn" onclick="disconnectDevice()">Disconnect</button>
@@ -91,7 +70,6 @@
 
       <section class="card">
         <h2>Controls</h2>
-
         <div class="row">
           <div>
             <label>Tap X</label>
@@ -102,26 +80,22 @@
             <input id="tapY" type="number" value="1800" />
           </div>
         </div>
-
         <div class="actions" style="margin-top:12px">
           <button onclick="tapScreen()">Tap</button>
           <button class="secondary" onclick="keyevent(3)">Home</button>
           <button class="secondary" onclick="keyevent(4)">Back</button>
           <button class="secondary" onclick="keyevent(26)">Power</button>
         </div>
-
         <label style="margin-top:12px">Text</label>
         <input id="textInput" placeholder="hello from render" />
         <div class="actions" style="margin-top:12px">
           <button onclick="sendText()">Send text</button>
         </div>
-
         <label style="margin-top:12px">Open app package</label>
         <input id="packageName" placeholder="com.android.chrome" />
         <div class="actions" style="margin-top:12px">
           <button onclick="openApp()">Open app</button>
         </div>
-
         <label style="margin-top:12px">Raw shell JSON array</label>
         <textarea id="shellCmd">["getprop","ro.product.model"]</textarea>
         <div class="actions" style="margin-top:12px">
@@ -131,7 +105,7 @@
 
       <section class="card full">
         <h2>MCP setup for ChatGPT</h2>
-        <p class="muted small">Use this Render URL as your remote MCP server URL in ChatGPT custom connector setup.</p>
+        <p class="muted small">Use this Render URL as the remote MCP server URL in ChatGPT custom connector setup. The UI helps you copy the base URL and suggested tool paths.</p>
         <label>Connector name</label>
         <input id="connectorName" value="Android Phone Control" />
         <label>Description</label>
@@ -142,6 +116,7 @@
         <textarea id="mcpTools" readonly></textarea>
         <div class="actions" style="margin-top:12px">
           <button onclick="copyMcpConfig()">Copy MCP notes</button>
+          <button class="secondary" onclick="loadMcpConfig()">Load MCP config JSON</button>
         </div>
       </section>
 
@@ -156,23 +131,24 @@
     const base = window.location.origin;
     document.getElementById("baseUrl").textContent = base;
     document.getElementById("mcpUrl").value = base;
-
     document.getElementById("mcpTools").value = JSON.stringify([
-      { name: "adb_connect", path: "/adb/connect", body: { host: "100.x.y.z", port: 5555 } },
-      { name: "adb_devices", path: "/adb/devices" },
-      { name: "adb_tap", path: "/adb/tap", body: { x: 540, y: 1800 } },
-      { name: "adb_text", path: "/adb/text", body: { text: "hello" } },
-      { name: "adb_keyevent", path: "/adb/keyevent", body: { keycode: 3 } },
-      { name: "adb_open_app", path: "/adb/open-app", body: { packageName: "com.android.chrome" } }
+      { name: "adb_connect", path: "/adb/connect", method: "POST", body: { host: "100.x.y.z", port: 5555 } },
+      { name: "adb_devices", path: "/adb/devices", method: "GET" },
+      { name: "adb_tap", path: "/adb/tap", method: "POST", body: { serial: "100.x.y.z:5555", x: 540, y: 1800 } },
+      { name: "adb_text", path: "/adb/text", method: "POST", body: { serial: "100.x.y.z:5555", text: "hello" } },
+      { name: "adb_keyevent", path: "/adb/keyevent", method: "POST", body: { serial: "100.x.y.z:5555", keycode: 3 } },
+      { name: "adb_open_app", path: "/adb/open-app", method: "POST", body: { serial: "100.x.y.z:5555", packageName: "com.android.chrome" } }
     ], null, 2);
 
-    function v(id) {
-      return document.getElementById(id).value;
-    }
+    function v(id) { return document.getElementById(id).value; }
+    function currentSerial() { return `${v("host")}:${v("connectPort")}`; }
+    function syncSerial() { document.getElementById("serial").value = currentSerial(); }
+    syncSerial();
+    document.getElementById("host").addEventListener("input", syncSerial);
+    document.getElementById("connectPort").addEventListener("input", syncSerial);
 
     function write(data) {
-      document.getElementById("output").textContent =
-        typeof data === "string" ? data : JSON.stringify(data, null, 2);
+      document.getElementById("output").textContent = typeof data === "string" ? data : JSON.stringify(data, null, 2);
     }
 
     async function api(path, options = {}) {
@@ -180,139 +156,84 @@
         headers: { "Content-Type": "application/json", ...(options.headers || {}) },
         ...options
       });
-
       const text = await res.text();
       let data;
-      try {
-        data = JSON.parse(text);
-      } catch {
-        data = text;
-      }
-
+      try { data = JSON.parse(text); } catch { data = text; }
       write({ status: res.status, path, data });
       return { res, data };
     }
 
     async function refreshStatus() {
+      syncSerial();
       try {
         const h = await fetch(base + "/healthz");
         document.getElementById("healthPill").textContent = "Health: " + h.status;
-      } catch {
-        document.getElementById("healthPill").textContent = "Health: down";
-      }
-
+      } catch { document.getElementById("healthPill").textContent = "Health: down"; }
       try {
         const d = await fetch(base + "/adb/devices");
         document.getElementById("adbPill").textContent = "ADB: " + d.status;
-      } catch {
-        document.getElementById("adbPill").textContent = "ADB: error";
-      }
-
+      } catch { document.getElementById("adbPill").textContent = "ADB: error"; }
       try {
         const t = await fetch(base + "/tailscale/status");
         document.getElementById("tsPill").textContent = "Tailscale: " + t.status;
-      } catch {
-        document.getElementById("tsPill").textContent = "Tailscale: error";
-      }
+      } catch { document.getElementById("tsPill").textContent = "Tailscale: error"; }
     }
 
     async function pairDevice() {
       await api("/adb/pair", {
         method: "POST",
-        body: JSON.stringify({
-          host: v("host"),
-          port: Number(v("pairPort")),
-          code: v("pairCode")
-        })
+        body: JSON.stringify({ host: v("host"), port: Number(v("pairPort")), code: v("pairCode") })
       });
       refreshStatus();
     }
 
     async function connectDevice() {
+      syncSerial();
       await api("/adb/connect", {
         method: "POST",
-        body: JSON.stringify({
-          host: v("host"),
-          port: Number(v("connectPort"))
-        })
+        body: JSON.stringify({ host: v("host"), port: Number(v("connectPort")) })
       });
       refreshStatus();
     }
 
-    async function listDevices() {
-      await api("/adb/devices");
-      refreshStatus();
-    }
-
-    async function disconnectDevice() {
-      await api("/adb/disconnect", {
-        method: "POST",
-        body: JSON.stringify({})
-      });
-      refreshStatus();
-    }
+    async function listDevices() { await api("/adb/devices"); refreshStatus(); }
+    async function disconnectDevice() { await api("/adb/disconnect", { method: "POST", body: JSON.stringify({}) }); refreshStatus(); }
 
     async function tapScreen() {
-      await api("/adb/tap", {
-        method: "POST",
-        body: JSON.stringify({
-          x: Number(v("tapX")),
-          y: Number(v("tapY"))
-        })
-      });
+      syncSerial();
+      await api("/adb/tap", { method: "POST", body: JSON.stringify({ serial: currentSerial(), x: Number(v("tapX")), y: Number(v("tapY")) }) });
     }
 
     async function sendText() {
-      await api("/adb/text", {
-        method: "POST",
-        body: JSON.stringify({
-          text: v("textInput")
-        })
-      });
+      syncSerial();
+      await api("/adb/text", { method: "POST", body: JSON.stringify({ serial: currentSerial(), text: v("textInput") }) });
     }
 
     async function keyevent(code) {
-      await api("/adb/keyevent", {
-        method: "POST",
-        body: JSON.stringify({
-          keycode: Number(code)
-        })
-      });
+      syncSerial();
+      await api("/adb/keyevent", { method: "POST", body: JSON.stringify({ serial: currentSerial(), keycode: Number(code) }) });
     }
 
     async function openApp() {
-      await api("/adb/open-app", {
-        method: "POST",
-        body: JSON.stringify({
-          packageName: v("packageName")
-        })
-      });
+      syncSerial();
+      await api("/adb/open-app", { method: "POST", body: JSON.stringify({ serial: currentSerial(), packageName: v("packageName") }) });
     }
 
     async function runShell() {
       let parsed;
-      try {
-        parsed = JSON.parse(v("shellCmd"));
-      } catch (e) {
-        write({ error: "Invalid JSON array", detail: e.message });
-        return;
-      }
-
-      await api("/adb/shell", {
-        method: "POST",
-        body: JSON.stringify({
-          command: parsed
-        })
-      });
+      try { parsed = JSON.parse(v("shellCmd")); } catch (e) { write({ error: "Invalid JSON array", detail: e.message }); return; }
+      syncSerial();
+      await api("/adb/shell", { method: "POST", body: JSON.stringify({ serial: currentSerial(), command: parsed }) });
     }
 
     async function probePort() {
-      await api(`/debug/tcp?host=${encodeURIComponent(v("host"))}&port=${encodeURIComponent(v("probePort"))}`);
+      await api(`/debug/tcp?host=${encodeURIComponent(v("host"))}&port=${encodeURIComponent(v("connectPort"))}`);
     }
 
+    async function loadMcpConfig() { await api("/mcp/config"); }
+
     async function copyMcpConfig() {
-      const text =
-`Name: ${v("connectorName")}
+      const text = `Name: ${v("connectorName")}
 Description: ${v("connectorDesc")}
 MCP URL: ${v("mcpUrl")}
 
