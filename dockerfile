@@ -6,7 +6,14 @@ ENV DEBIAN_FRONTEND=noninteractive \
     TS_SOCKET=/tmp/tailscaled.sock
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    adb ca-certificates curl dumb-init iproute2 jq netcat-openbsd procps \
+    adb \
+    ca-certificates \
+    curl \
+    dumb-init \
+    iproute2 \
+    jq \
+    netcat-openbsd \
+    procps \
     && rm -rf /var/lib/apt/lists/*
 
 RUN curl -fsSL https://pkgs.tailscale.com/stable/debian/bookworm.noarmor.gpg | tee /usr/share/keyrings/tailscale-archive-keyring.gpg >/dev/null \
@@ -16,9 +23,11 @@ RUN curl -fsSL https://pkgs.tailscale.com/stable/debian/bookworm.noarmor.gpg | t
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
+
 COPY package.json ./
 RUN npm install --omit=dev
-COPY server.js entrypoint.sh ./
+
+COPY server.js ui.html entrypoint.sh ./
 RUN chmod +x /app/entrypoint.sh
 
 EXPOSE 10000
