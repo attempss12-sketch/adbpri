@@ -104,6 +104,61 @@
       </section>
 
       <section class="card full">
+        <h2>Connect from terminal (curl)</h2>
+        <p class="muted small">Use these curl commands from any terminal to control your phone through this proxy. Replace IP and port as needed.</p>
+        <div class="row">
+          <div>
+            <label>Connect device</label>
+            <textarea id="curlConnect" readonly rows="2"></textarea>
+          </div>
+          <div>
+            <label>List devices</label>
+            <textarea id="curlDevices" readonly rows="2"></textarea>
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label>Tap at (x,y)</label>
+            <textarea id="curlTap" readonly rows="2"></textarea>
+          </div>
+          <div>
+            <label>Send text</label>
+            <textarea id="curlText" readonly rows="2"></textarea>
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label>Key event (HOME=3, BACK=4)</label>
+            <textarea id="curlKey" readonly rows="2"></textarea>
+          </div>
+          <div>
+            <label>Open app</label>
+            <textarea id="curlOpen" readonly rows="2"></textarea>
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label>Shell command</label>
+            <textarea id="curlShell" readonly rows="2"></textarea>
+          </div>
+          <div>
+            <label>Screenshot (base64 PNG)</label>
+            <textarea id="curlScreenshot" readonly rows="2"></textarea>
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <label>Swipe</label>
+            <textarea id="curlSwipe" readonly rows="2"></textarea>
+          </div>
+          <div>
+            <label>Disconnect</label>
+            <textarea id="curlDisconnect" readonly rows="2"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section class="card full">
         <h2>MCP setup for ChatGPT</h2>
         <p class="muted small">Use this MCP server URL in ChatGPT's custom MCP connector. ChatGPT will automatically discover all available tools to control your phone.</p>
         <label>Connector name</label>
@@ -246,6 +301,25 @@ Usage:
       write("Copied MCP setup notes to clipboard.");
     }
 
+    function updateCurl() {
+      const host = v("host");
+      const port = v("connectPort");
+      const serial = `${host}:${port}`;
+      document.getElementById("curlConnect").value = `curl -s -X POST ${base}/adb/connect -H 'Content-Type: application/json' -d '{"host":"${host}","port":${port}}'`;
+      document.getElementById("curlDevices").value = `curl -s ${base}/adb/devices`;
+      document.getElementById("curlTap").value = `curl -s -X POST ${base}/adb/tap -H 'Content-Type: application/json' -d '{"serial":"${serial}","x":540,"y":1800}'`;
+      document.getElementById("curlText").value = `curl -s -X POST ${base}/adb/text -H 'Content-Type: application/json' -d '{"serial":"${serial}","text":"hello"}'`;
+      document.getElementById("curlKey").value = `curl -s -X POST ${base}/adb/keyevent -H 'Content-Type: application/json' -d '{"serial":"${serial}","keycode":3}'`;
+      document.getElementById("curlOpen").value = `curl -s -X POST ${base}/adb/open-app -H 'Content-Type: application/json' -d '{"serial":"${serial}","packageName":"com.android.chrome"}'`;
+      document.getElementById("curlShell").value = `curl -s -X POST ${base}/adb/shell -H 'Content-Type: application/json' -d '{"serial":"${serial}","command":["getprop","ro.product.model"]}'`;
+      document.getElementById("curlScreenshot").value = `curl -s -X POST ${base}/adb/shell -H 'Content-Type: application/json' -d '{"serial":"${serial}","command":["screencap","-p"]}'`;
+      document.getElementById("curlSwipe").value = `curl -s -X POST ${base}/adb/tap -H 'Content-Type: application/json' -d '{"serial":"${serial}","x":300,"y":300}'`;
+      document.getElementById("curlDisconnect").value = `curl -s -X POST ${base}/adb/disconnect -H 'Content-Type: application/json' -d '{}'`;
+    }
+
+    document.getElementById("host").addEventListener("input", updateCurl);
+    document.getElementById("connectPort").addEventListener("input", updateCurl);
+    updateCurl();
     refreshStatus();
   </script>
 </body>
