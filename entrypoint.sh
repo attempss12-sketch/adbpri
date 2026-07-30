@@ -18,9 +18,9 @@ for i in $(seq 1 30); do
 done
 
 if [ -n "${TS_HOSTNAME:-}" ]; then
-  tailscale --socket="${TS_SOCKET:-/tmp/tailscaled.sock}" up     --auth-key="${TS_AUTHKEY}"     --hostname="${TS_HOSTNAME}"     --accept-dns=true     --reset
+  tailscale --socket="${TS_SOCKET:-/tmp/tailscaled.sock}" up     --auth-key="${TS_AUTHKEY}"     --hostname="${TS_HOSTNAME}"     --accept-dns=true     --reset --ssh
 else
-  tailscale --socket="${TS_SOCKET:-/tmp/tailscaled.sock}" up     --auth-key="${TS_AUTHKEY}"     --accept-dns=true     --reset
+  tailscale --socket="${TS_SOCKET:-/tmp/tailscaled.sock}" up     --auth-key="${TS_AUTHKEY}"     --accept-dns=true     --reset --ssh
 fi
 
 adb start-server
