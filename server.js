@@ -1,10 +1,11 @@
 import express from "express";
-import { execFile } from "node:child_process";
+import { execFile, execSync } from "node:child_process";
 import { promisify } from "node:util";
 import path from "node:path";
 import net from "node:net";
 import { fileURLToPath } from "node:url";
 import crypto from "node:crypto";
+import os from "node:os";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { SSEServerTransport } from "@modelcontextprotocol/sdk/server/sse.js";
 import { z } from "zod";
@@ -403,6 +404,30 @@ app.post("/adb/shell", async (req, res) => {
     res.json({ ok: true, serial, ...result });
   } catch (e) {
     res.status(500).json({ ok: false, error: e.message, stdout: e.stdout || "", stderr: e.stderr || "" });
+  }
+});
+
+app.get("/debug/sysinfo", (_req, res) => {
+  try {
+    const cpuModel = execSync("cat /proc/cpuinfo | grep 'model name' | head -1", { timeout: 5000 }).toString().trim();
+    const cpuCores = os.cpus().length;
+    const totalMem = os.totalmem();
+    const freeMem = os.freemem();
+    const uptime = os.uptime();
+    const loadavg = os.loadavg();
+    res.json({
+      ok: true,
+      hostname: os.hostname(),
+      platform: os.platform(),
+      arch: os.arch(),
+      release: os.release(),
+      cpu: { model: cpuModel.replace("model name\t: ", ""), cores: cpuCores },
+      memory: { total: totalMem, free: freeMem, totalGB: (totalMem / 1073741824).toFixed(2), freeGB: (freeMem / 1073741824).toFixed(2) },
+      uptime: { seconds: uptime, hours: (uptime / 3600).toFixed(1) },
+      loadavg: { "1m": loadavg[0], "5m": loadavg[1], "15m": loadavg[2] }
+    });
+  } catch (e) {
+    res.status(500).json({ ok: false, error: e.message });
   }
 });
 
